@@ -1,0 +1,132 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Wizard View -->
+    <record id="view_compare_purchase_order_wizard_form" model="ir.ui.view">
+        <field name="name">compare.purchase.order.wizard.form</field>
+        <field name="model">compare.purchase.order.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Compare Purchase Orders">
+                <group>
+                    <field name="purchase_order_ids" widget="many2many_tags"/>
+                </group>
+                <div class="text-muted">
+                    This wizard will allow you to show Compare Purchase Orders.
+                </div>
+                <footer>
+                    <button name="action_compare_purchase_orders" string="Compare Now" type="object" class="btn-primary"/>
+                    <button string="Cancel" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <!-- Action to open the wizard -->
+    <record id="action_compare_purchase_order_wizard" model="ir.actions.act_window">
+        <field name="name">Compare Purchase Orders</field>
+        <field name="res_model">compare.purchase.order.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="view_id" ref="view_compare_purchase_order_wizard_form"/>
+        <field name="target">new</field>
+        <field name="binding_model_id" ref="purchase.model_purchase_order"/>
+        <field name="binding_view_types">list</field>
+    </record>
+
+    <!-- Search View -->
+    <record id="view_purchase_comparison_search" model="ir.ui.view">
+        <field name="name">purchase.comparison.search</field>
+        <field name="model">purchase.comparison</field>
+        <field name="arch" type="xml">
+            <search string="Search Purchase Order Lines">
+                <field name="product_id"/>
+                <field name="partner_id"/>
+                <group expand="1" string="Group By">
+                    <filter string="Product" name="groupby_product" context="{'group_by': 'product_id'}"/>
+                    <filter string="Vendor" name="groupby_partner" context="{'group_by': 'partner_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- Comparison Views for Purchase Order Line -->
+    
+    <!-- Tree View -->
+    <record id="view_purchase_comparison_tree" model="ir.ui.view">
+        <field name="name">purchase.comparison.tree</field>
+        <field name="model">purchase.comparison</field>
+        <field name="arch" type="xml">
+            <tree string="Purchase Order Lines" create="false" edit="false" default_order="product_id, partner_id">
+                <field name="order_id"/>
+                <field name="partner_id"/>
+                <field name="product_id"/>
+                <field name="product_qty"/>
+                <field name="price_unit"/>
+                <field name="price_subtotal"/>
+            </tree>
+        </field>
+    </record>
+
+    <!-- Pivot View -->
+    <record id="view_purchase_comparison_pivot" model="ir.ui.view">
+        <field name="name">purchase.comparison.pivot</field>
+        <field name="model">purchase.comparison</field>
+        <field name="arch" type="xml">
+            <pivot string="Purchase Order Lines Comparison">
+                <field name="product_id" type="row"/>
+                <field name="partner_id" type="col"/>
+                <field name="price_unit" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+
+    <!-- Graph View -->
+    <record id="view_purchase_comparison_graph" model="ir.ui.view">
+        <field name="name">purchase.comparison.graph</field>
+        <field name="model">purchase.comparison</field>
+        <field name="arch" type="xml">
+            <graph string="Purchase Order Lines Comparison" type="bar" sample="1">
+                <field name="product_id"/>
+                <field name="partner_id"/>
+                <field name="price_subtotal" type="measure"/>
+            </graph>
+        </field>
+    </record>
+
+    <!-- Inherit Purchase Order Search View: add Status group by -->
+    <record id="view_purchase_order_search_inherit" model="ir.ui.view">
+        <field name="name">purchase.order.search.comparison.inherit</field>
+        <field name="model">purchase.order</field>
+        <field name="inherit_id" ref="purchase.view_purchase_order_filter"/>
+        <field name="arch" type="xml">
+            <xpath expr="//search" position="inside">
+                <filter string="Cancelled" name="cancelled" domain="[('state', '=', 'cancel')]"/>
+                <group expand="0" string="Comparison">
+                    <filter string="Status" name="groupby_status" context="{'group_by': 'state'}"/>
+                </group>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_purchase_order_form_inherit_comparison" model="ir.ui.view">
+        <field name="name">purchase.order.form.comparison.inherit</field>
+        <field name="model">purchase.order</field>
+        <field name="inherit_id" ref="purchase.purchase_order_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//page[@name='purchase_delivery_invoice']//group[@name='other_info']" position="inside">
+                <group string="Comparison" invisible="state != 'cancel' or not compared_po_id">
+                    <field name="compared_po_id"/>
+                </group>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Restore original purchase action contexts -->
+    <record id="purchase.purchase_rfq" model="ir.actions.act_window">
+        <field name="context">{'search_default_my_purchases': 1}</field>
+    </record>
+
+    <record id="purchase.purchase_form_action" model="ir.actions.act_window">
+        <field name="context">{'search_default_my_purchases': 1}</field>
+    </record>
+
+</odoo>
+

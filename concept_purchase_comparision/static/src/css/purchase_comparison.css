@@ -1,0 +1,39 @@
+.o_pc_approve_container {
+    display: flex;
+    gap: 16px;
+    padding: 16px 8px;
+    justify-content: center;
+    flex-wrap: wrap;
+    border-top: 2px solid #714b67;
+    margin-top: 8px;
+}
+
+.o_pc_approve_btn {
+    padding: 8px 24px;
+    font-weight: 600;
+    font-size: 0.85rem;
+    border-radius: 5px;
+}
+
+.o_pc_approve_btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.o_pc_tip_popup {
+    position: absolute;
+    bottom: 100%;
+    left: 0;
+    background: #fff;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    padding: 12px 16px;
+    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.15);
+    font-size: 13px;
+    font-weight: 400;
+    line-height: 1.6;
+    width: 300px;
+    z-index: 100;
+    color: #333;
+    margin-bottom: 6px;
+}

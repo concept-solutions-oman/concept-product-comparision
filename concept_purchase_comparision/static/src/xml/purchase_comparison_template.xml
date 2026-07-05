@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="utf-8"?>
+<templates xml:space="preserve">
+    <t t-name="concept_purchase_comparision.PurchaseComparisonAction">
+        <div class="o_purchase_comparison_container">
+            <div class="o_purchase_comparison_header">
+                <h2>Compare Purchase Orders</h2>
+            </div>
+
+            <div t-if="state.loading" class="o_purchase_comparison_loading">
+                <i class="fa fa-spinner fa-spin fa-2x"/> Loading comparison data...
+            </div>
+
+            <div t-elif="!state.vendors.length" class="o_purchase_comparison_empty">
+                <p>No purchase orders to compare.</p>
+            </div>
+
+            <div t-else="" class="o_purchase_comparison_content">
+                <table class="o_purchase_comparison_table">
+                    <thead>
+                        <tr>
+                            <th class="o_comparison_product_col">Product</th>
+                            <t t-foreach="state.vendors" t-as="vendor" t-key="vendor.partner_id">
+                                <th class="o_comparison_vendor_col" colspan="1">
+                                    <div class="o_vendor_header">
+                                        <span class="o_vendor_name" t-esc="vendor.partner_name"/>
+                                        <span class="o_vendor_order text-muted" t-esc="vendor.order_name"/>
+                                    </div>
+                                </th>
+                            </t>
+                        </tr>
+                        <tr class="o_comparison_subheader">
+                            <th></th>
+                            <t t-foreach="state.vendors" t-as="vendor" t-key="vendor.partner_id">
+                                <th class="text-end">Unit Price</th>
+                            </t>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <t t-foreach="state.products" t-as="product" t-key="product.product_id">
+                            <tr>
+                                <td class="o_comparison_product_name">
+                                    <t t-esc="product.product_name"/>
+                                </td>
+                                <t t-foreach="state.vendors" t-as="vendor" t-key="vendor.partner_id">
+                                    <td class="text-end o_comparison_price_cell">
+                                        <t t-esc="getPrice(product.product_id, vendor.partner_id)"/>
+                                    </td>
+                                </t>
+                            </tr>
+                        </t>
+                    </tbody>
+                    <tfoot>
+                        <tr class="o_comparison_total_row">
+                            <td class="o_comparison_total_label"><strong>Total</strong></td>
+                            <t t-foreach="state.vendors" t-as="vendor" t-key="vendor.partner_id">
+                                <td class="text-end">
+                                    <strong t-esc="getVendorTotal(vendor.partner_id)"/>
+                                </td>
+                            </t>
+                        </tr>
+                        <tr class="o_comparison_approve_row">
+                            <td></td>
+                            <t t-foreach="state.vendors" t-as="vendor" t-key="vendor.partner_id">
+                                <td class="text-center o_comparison_approve_cell">
+                                    <button class="btn btn-success o_approve_vendor_btn"
+                                            t-att-disabled="state.approving"
+                                            t-on-click="() => this.onApproveVendor(vendor)">
+                                        <i class="fa fa-check me-1"/>Approve
+                                    </button>
+                                </td>
+                            </t>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+        </div>
+    </t>
+</templates>
